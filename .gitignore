@@ -1,0 +1,26 @@
+# ESPHome build artifacts
+esphome/.esphome/
+esphome/secrets.yaml
+*.pyc
+__pycache__/
+
+# Personal configs (use example.yaml as template)
+esphome/pad-mini-split.yaml
+esphome/01_common/
+
+# Reference implementations (not part of this project)
+reference/
+
+# Logic analyzer captures
+*.sal
+
+# macOS
+.DS_Store
+
+# IDE
+.vscode/
+.idea/
+
+# Misc
+*.log
+*.bak

@@ -1,0 +1,91 @@
+# Della Mini Split ESPHome Configuration
+# Hardware: ESP32-S3 (Waveshare ESP32-S3-Zero or similar)
+# Protocol: AUX HVAC (4800 8E1)
+
+substitutions:
+  node_name: della-minisplit
+  device_name: "Della Mini Split"
+
+esphome:
+  name: ${node_name}
+  friendly_name: ${device_name}
+
+esp32:
+  board: esp32-s3-devkitc-1
+  variant: esp32s3
+  framework:
+    type: esp-idf
+
+logger:
+  baud_rate: 0  # Disable serial logging (UART0 used for AC communication)
+
+api:
+  encryption:
+    key: !secret api_key
+
+ota:
+  platform: esphome
+  password: !secret ota_password
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  ap:
+    ssid: "${node_name}-fallback"
+    password: !secret ap_password
+
+captive_portal:
+
+# UART for AUX protocol (4800 8E1)
+# Waveshare ESP32-S3-Zero: GPIO43=TX, GPIO44=RX (directly to AC "USB" port)
+uart:
+  id: ac_uart
+  tx_pin: GPIO43
+  rx_pin: GPIO44
+  baud_rate: 4800
+  data_bits: 8
+  parity: EVEN
+  stop_bits: 1
+
+# Load the della_minisplit component from local path
+external_components:
+  - source:
+      type: local
+      path: components
+
+# Climate entity with sensors
+della_minisplit:
+  name: "${device_name}"
+  
+  # Temperature sensors (from big status)
+  indoor_temperature:
+    name: "Indoor Temp"
+  outdoor_temperature:
+    name: "Outdoor Temp"
+  inbound_temperature:
+    name: "Inbound Pipe Temp"
+  outbound_temperature:
+    name: "Outbound Pipe Temp"
+  compressor_temperature:
+    name: "Compressor Temp"
+  
+  # Power and status sensors
+  inverter_power:
+    name: "Inverter Power"
+  defrost_state:
+    name: "Defrost Active"
+  
+  # Control switches
+  display_switch:
+    name: "Display"
+  
+  # Louver controls
+  vlouver_select:
+    name: "Vertical Louver"
+  hlouver_select:
+    name: "Horizontal Louver"
+
+# Optional: Restart button
+button:
+  - platform: restart
+    name: "Restart"
